@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Gera a apresentacao do mini projeto:
+Gera a apresentacao MINIMALISTA do mini projeto:
     documentos/Apresentacao_MiniProjeto_N2.pptx
 
-A estrutura segue exatamente a divisao de tempo exigida no item 9 do
-enunciado (15 a 20 minutos):
-    3 min - apresentacao do problema e da tematica
-    4 min - base de dados e classificacao por Entropia
-    4 min - buscas BFS, DFS e Dijkstra
-    4 min - algoritmos de ordenacao
-    3 min - resultados experimentais e analise de complexidade
+Principios desta versao:
+    - pouco texto por slide (o numero fica no slide, a explicacao fica na fala)
+    - elementos graficos desenhados (barras, diagramas, KPIs, arvore, grafo)
+    - linguagem didatica: ~30% de termo tecnico, 70% de linguagem comum
+    - divisao em 4 apresentadores (ver documentos/ROTEIRO_APRESENTACAO.md)
+
+Tempo alvo: 15 minutos (versao de 10 min = pular os slides marcados [OPC])
 
 Executar:  python documentos/gerar_slides.py
 """
@@ -19,28 +19,37 @@ import os
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Cm, Pt
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 REL = os.path.join(BASE, "..", "relatorio")
 SAIDA = os.path.join(BASE, "Apresentacao_MiniProjeto_N2.pptx")
 
-AUTOR = "[Nome completo do(a) aluno(a)]"
+# ------------------------------------------------------- dados do grupo
+P1 = "[Pessoa 1]"
+P2 = "[Pessoa 2]"
+P3 = "[Pessoa 3]"
+P4 = "[Pessoa 4]"
 DISCIPLINA = "Complexidade de Algoritmos"
 PROFESSOR = "[Nome do(a) professor(a)]"
 
-AZUL = RGBColor(0x14, 0x3D, 0x6B)
-AZUL_CLARO = RGBColor(0x2E, 0x75, 0xB6)
-CINZA = RGBColor(0x44, 0x4B, 0x53)
-CINZA_CLARO = RGBColor(0xF2, 0xF4, 0xF7)
+# ------------------------------------------------------- paleta
+AZUL = RGBColor(0x10, 0x2A, 0x43)        # texto forte / fundo dos divisores
+AZUL_MED = RGBColor(0x2E, 0x75, 0xB6)    # acento primario
+AZUL_FRACO = RGBColor(0xD6, 0xE4, 0xF2)  # preenchimento leve
+LARANJA = RGBColor(0xE2, 0x62, 0x1B)     # destaque / alerta
+VERDE = RGBColor(0x2C, 0x7A, 0x3F)       # confirmado / bom
+CINZA = RGBColor(0x55, 0x5D, 0x66)       # texto corrido
+CINZA_FRACO = RGBColor(0xE9, 0xEC, 0xEF)  # trilhos de barra
 BRANCO = RGBColor(0xFF, 0xFF, 0xFF)
-LARANJA = RGBColor(0xD9, 0x53, 0x1E)
-VERDE = RGBColor(0x2C, 0x7A, 0x3F)
+AZUL_CLARO_TXT = RGBColor(0x9E, 0xC5, 0xE8)
 
-L, A = Cm(33.87), Cm(19.05)          # 16:9
+L, A = Cm(33.87), Cm(19.05)              # 16:9
 
 
+# ------------------------------------------------------- leitura dos dados
 def ler_csv(nome):
     with open(os.path.join(REL, nome), encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -57,14 +66,6 @@ def ord_(alg, cen, n=10000, campo="tempo_s"):
     raise KeyError(alg)
 
 
-def num(x):
-    return f"{int(x):,}".replace(",", ".")
-
-
-def seg(v, casas=5):
-    return f"{float(v):.{casas}f}".replace(".", ",")
-
-
 def rede(alg):
     for r in BUS:
         if r["experimento"] == "rede_setores" and r["algoritmo"] == alg:
@@ -72,88 +73,168 @@ def rede(alg):
     raise KeyError(alg)
 
 
+def num(x):
+    return f"{int(float(x)):,}".replace(",", ".")
+
+
+def seg(v, casas=3):
+    return f"{float(v):.{casas}f}".replace(".", ",")
+
+
 prs = Presentation()
 prs.slide_width, prs.slide_height = L, A
 BRANCA = prs.slide_layouts[6]
 
 
-# ------------------------------------------------------------- utilitarios
-def caixa(slide, x, y, w, h, texto, tam=18, cor=CINZA, negrito=False,
-          alinhamento=PP_ALIGN.LEFT, fonte="Arial", espaco=1.15):
+# =========================================================== utilitarios
+def texto(slide, x, y, w, h, conteudo, tam=18, cor=CINZA, negrito=False,
+          alinhamento=PP_ALIGN.LEFT, espaco=1.2, fonte="Arial"):
+    """Caixa de texto simples. Aceita \n para novas linhas."""
     tb = slide.shapes.add_textbox(x, y, w, h)
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = Cm(0)
     tf.margin_top = tf.margin_bottom = Cm(0)
-    par = tf.paragraphs[0]
-    par.alignment = alinhamento
-    par.line_spacing = espaco
-    run = par.add_run()
-    run.text = texto
-    run.font.size = Pt(tam)
-    run.font.bold = negrito
-    run.font.color.rgb = cor
-    run.font.name = fonte
+    for i, linha in enumerate(conteudo.split("\n")):
+        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        par.alignment = alinhamento
+        par.line_spacing = espaco
+        run = par.add_run()
+        run.text = linha
+        run.font.size = Pt(tam)
+        run.font.bold = negrito
+        run.font.color.rgb = cor
+        run.font.name = fonte
     return tb
 
 
-def retangulo(slide, x, y, w, h, cor):
-    from pptx.enum.shapes import MSO_SHAPE
-    sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
-    sh.fill.solid()
-    sh.fill.fore_color.rgb = cor
-    sh.line.fill.background()
+def forma(slide, tipo, x, y, w, h, cor_fundo=None, cor_linha=None, linha_pt=1.0):
+    sh = slide.shapes.add_shape(tipo, x, y, w, h)
+    if cor_fundo is None:
+        sh.fill.background()
+    else:
+        sh.fill.solid()
+        sh.fill.fore_color.rgb = cor_fundo
+    if cor_linha is None:
+        sh.line.fill.background()
+    else:
+        sh.line.color.rgb = cor_linha
+        sh.line.width = Pt(linha_pt)
     sh.shadow.inherit = False
+    sh.text_frame.word_wrap = True
     return sh
 
 
-def slide_base(titulo, bloco=None):
+def rotulo_na_forma(sh, conteudo, tam=14, cor=BRANCO, negrito=True,
+                    alinhamento=PP_ALIGN.CENTER):
+    tf = sh.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = Cm(0.2)
+    tf.margin_top = tf.margin_bottom = Cm(0.1)
+    for i, linha in enumerate(conteudo.split("\n")):
+        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        par.alignment = alinhamento
+        par.line_spacing = 1.05
+        r = par.add_run()
+        r.text = linha
+        r.font.size = Pt(tam)
+        r.font.bold = negrito
+        r.font.color.rgb = cor
+        r.font.name = "Arial"
+    return sh
+
+
+def linha_reta(slide, x1, y1, x2, y2, cor=AZUL_MED, pt=1.5):
+    cn = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, x1, y1, x2, y2)
+    cn.line.color.rgb = cor
+    cn.line.width = Pt(pt)
+    return cn
+
+
+def slide_limpo(titulo, subtitulo=None, quem=None):
+    """Slide de conteudo: titulo grande, regua fina, muito espaco branco."""
     s = prs.slides.add_slide(BRANCA)
-    retangulo(s, Cm(0), Cm(0), L, Cm(0.35), AZUL)
-    caixa(s, Cm(1.6), Cm(1.1), L - Cm(3.2), Cm(1.4), titulo, 30, AZUL, True)
-    if bloco:
-        caixa(s, Cm(1.6), Cm(2.5), L - Cm(3.2), Cm(0.8), bloco, 13, AZUL_CLARO, True)
+    texto(s, Cm(2.0), Cm(1.3), L - Cm(4.0), Cm(1.6), titulo, 32, AZUL, True)
+    forma(s, MSO_SHAPE.RECTANGLE, Cm(2.0), Cm(3.0), Cm(2.4), Cm(0.1), LARANJA)
+    if subtitulo:
+        texto(s, Cm(2.0), Cm(3.4), L - Cm(4.0), Cm(0.9), subtitulo, 14, CINZA)
+    if quem:
+        texto(s, L - Cm(9.0), Cm(1.6), Cm(7.0), Cm(0.8), quem, 11, AZUL_MED,
+              True, PP_ALIGN.RIGHT)
     return s
 
 
-def bullets(slide, itens, x=Cm(1.6), y=Cm(4.0), w=None, tam=18, espacamento=Cm(0.35)):
-    w = w or (L - Cm(3.2))
-    tb = slide.shapes.add_textbox(x, y, w, A - y - Cm(1.5))
-    tf = tb.text_frame
-    tf.word_wrap = True
-    for i, item in enumerate(itens):
-        destaque = item.startswith("*")
-        item = item.lstrip("*")
-        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        par.line_spacing = 1.25
-        par.space_after = espacamento
-        r1 = par.add_run()
-        r1.text = "▪  "
-        r1.font.size = Pt(tam)
-        r1.font.color.rgb = AZUL_CLARO if not destaque else LARANJA
-        r1.font.name = "Arial"
-        r2 = par.add_run()
-        r2.text = item
-        r2.font.size = Pt(tam)
-        r2.font.color.rgb = CINZA if not destaque else LARANJA
-        r2.font.bold = destaque
-        r2.font.name = "Arial"
-    return tb
+def divisor(numero, titulo, quem, tempo, itens):
+    """Slide de transicao entre apresentadores: fundo cheio, texto minimo."""
+    s = prs.slides.add_slide(BRANCA)
+    forma(s, MSO_SHAPE.RECTANGLE, Cm(0), Cm(0), L, A, AZUL)
+    texto(s, Cm(2.6), Cm(5.2), Cm(6.0), Cm(2.0), numero, 72, AZUL_MED, True)
+    texto(s, Cm(2.6), Cm(8.0), L - Cm(5.2), Cm(2.2), titulo, 42, BRANCO, True)
+    forma(s, MSO_SHAPE.RECTANGLE, Cm(2.7), Cm(10.9), Cm(2.4), Cm(0.1), LARANJA)
+    texto(s, Cm(2.6), Cm(11.5), L - Cm(5.2), Cm(1.0),
+          f"{quem}   •   {tempo}", 17, AZUL_CLARO_TXT, True)
+    texto(s, Cm(2.6), Cm(13.2), L - Cm(5.2), Cm(1.2),
+          "   /   ".join(itens), 14, RGBColor(0x7F, 0x9C, 0xB8))
+    return s
 
 
-def tabela(slide, cabecalho, linhas, x, y, w, h, tam=13, larguras=None,
+def kpi(slide, x, y, w, valor, rotulo, cor=AZUL_MED, tam_valor=46):
+    """Bloco grande de numero + legenda curta."""
+    forma(slide, MSO_SHAPE.RECTANGLE, x, y, Cm(0.14), Cm(3.4), cor)
+    texto(slide, x + Cm(0.6), y, w, Cm(2.0), valor, tam_valor, AZUL, True)
+    texto(slide, x + Cm(0.6), y + Cm(2.1), w, Cm(1.3), rotulo, 13, CINZA)
+
+
+def barra(slide, x, y, w_total, h, fracao, rotulo, valor, cor=AZUL_MED,
+          tam_rotulo=15):
+    """Barra horizontal desenhada: trilho cinza + preenchimento proporcional."""
+    texto(slide, x, y - Cm(0.05), Cm(7.2), Cm(0.8), rotulo, tam_rotulo, CINZA)
+    x_bar = x + Cm(7.4)
+    forma(slide, MSO_SHAPE.RECTANGLE, x_bar, y, w_total, h, CINZA_FRACO)
+    larg = max(int(w_total * fracao), Cm(0.08))
+    forma(slide, MSO_SHAPE.RECTANGLE, x_bar, y, larg, h, cor)
+    texto(slide, x_bar + w_total + Cm(0.4), y - Cm(0.05), Cm(6.0), Cm(0.8),
+          valor, tam_rotulo, cor, True)
+
+
+def card(slide, x, y, w, h, titulo, corpo, cor=AZUL_MED, tam_titulo=19,
+         tam_corpo=14):
+    """Cartao claro com faixa de cor no topo."""
+    forma(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, BRANCO, CINZA_FRACO, 1.25)
+    forma(slide, MSO_SHAPE.RECTANGLE, x, y, w, Cm(0.18), cor)
+    texto(slide, x + Cm(0.7), y + Cm(0.8), w - Cm(1.4), Cm(1.2), titulo,
+          tam_titulo, AZUL, True)
+    texto(slide, x + Cm(0.7), y + Cm(2.2), w - Cm(1.4), h - Cm(2.8), corpo,
+          tam_corpo, CINZA, espaco=1.3)
+
+
+def imagem(slide, arquivo, x, y, largura):
+    slide.shapes.add_picture(os.path.join(REL, arquivo), x, y, width=largura)
+
+
+def destaque(slide, y, conteudo, cor_texto=AZUL, cor_fundo=AZUL_FRACO,
+             tam=17, altura=Cm(2.2)):
+    """Faixa de fechamento do slide: a frase que a plateia deve levar."""
+    forma(slide, MSO_SHAPE.RECTANGLE, Cm(2.0), y, L - Cm(4.0), altura, cor_fundo)
+    forma(slide, MSO_SHAPE.RECTANGLE, Cm(2.0), y, Cm(0.14), altura, LARANJA)
+    texto(slide, Cm(2.6), y + Cm(0.45), L - Cm(5.4), altura - Cm(0.6),
+          conteudo, tam, cor_texto, True)
+
+
+def tabela(slide, cabecalho, linhas, x, y, w, h, tam=14, larguras=None,
            destacar=None):
     tb = slide.shapes.add_table(len(linhas) + 1, len(cabecalho), x, y, w, h).table
     if larguras:
         for i, cm in enumerate(larguras):
             tb.columns[i].width = Cm(cm)
-    for i, texto in enumerate(cabecalho):
+    for i, t in enumerate(cabecalho):
         cel = tb.cell(0, i)
-        cel.text = texto
+        cel.text = t or " "
         cel.fill.solid()
         cel.fill.fore_color.rgb = AZUL
         par = cel.text_frame.paragraphs[0]
-        par.alignment = PP_ALIGN.CENTER
+        par.alignment = PP_ALIGN.CENTER if i else PP_ALIGN.LEFT
         par.runs[0].font.size = Pt(tam)
         par.runs[0].font.bold = True
         par.runs[0].font.color.rgb = BRANCO
@@ -163,360 +244,374 @@ def tabela(slide, cabecalho, linhas, x, y, w, h, tam=13, larguras=None,
             cel = tb.cell(j, i)
             cel.text = str(v)
             cel.fill.solid()
-            cel.fill.fore_color.rgb = CINZA_CLARO if j % 2 else BRANCO
+            cel.fill.fore_color.rgb = CINZA_FRACO if j % 2 else BRANCO
             par = cel.text_frame.paragraphs[0]
             par.alignment = PP_ALIGN.CENTER if i else PP_ALIGN.LEFT
             r = par.runs[0]
             r.font.size = Pt(tam)
             r.font.name = "Arial"
-            r.font.color.rgb = LARANJA if (destacar and j - 1 in destacar) else CINZA
-            r.font.bold = bool(destacar and j - 1 in destacar)
+            marcado = bool(destacar and j - 1 in destacar)
+            r.font.color.rgb = LARANJA if marcado else CINZA
+            r.font.bold = marcado
     return tb
-
-
-def imagem(slide, arquivo, x, y, largura):
-    slide.shapes.add_picture(os.path.join(REL, arquivo), x, y, width=largura)
-
-
-def monoespacado(slide, linhas, x, y, tam=12, cor=CINZA, largura=None):
-    largura = largura or (L - x - Cm(1.6))
-    tb = slide.shapes.add_textbox(x, y, largura, A - y - Cm(1.2))
-    tf = tb.text_frame
-    tf.word_wrap = False
-    for i, l in enumerate(linhas):
-        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        par.line_spacing = 1.0
-        par.alignment = PP_ALIGN.LEFT
-        r = par.add_run()
-        r.text = l
-        r.font.size = Pt(tam)
-        r.font.name = "Consolas"
-        r.font.color.rgb = cor
-    return tb
-
-
-def divisor(titulo, tempo, itens):
-    s = prs.slides.add_slide(BRANCA)
-    retangulo(s, Cm(0), Cm(0), L, A, AZUL)
-    retangulo(s, Cm(2.2), Cm(6.0), Cm(1.6), Cm(0.18), BRANCO)
-    caixa(s, Cm(2.2), Cm(6.8), L - Cm(4.4), Cm(2.0), titulo, 40, BRANCO, True)
-    caixa(s, Cm(2.2), Cm(9.6), L - Cm(4.4), Cm(1.0), tempo, 18,
-          RGBColor(0x9E, 0xC5, 0xE8), True)
-    caixa(s, Cm(2.2), Cm(11.0), L - Cm(4.4), Cm(3.0),
-          "   •   ".join(itens), 16, RGBColor(0xD8, 0xE4, 0xF0))
-    return s
 
 
 # =========================================================== 1. CAPA
 s = prs.slides.add_slide(BRANCA)
-retangulo(s, Cm(0), Cm(0), Cm(1.0), A, AZUL)
-caixa(s, Cm(2.6), Cm(3.2), L - Cm(5.2), Cm(1.0),
-      "MINI PROJETO N2  –  DESAFIO INTEGRADOR", 16, AZUL_CLARO, True)
-caixa(s, Cm(2.6), Cm(4.6), L - Cm(5.2), Cm(4.0),
-      "Sistema Inteligente de Gestão e Análise\nde Equipamentos de TI", 40, AZUL, True)
-retangulo(s, Cm(2.6), Cm(9.4), Cm(6.0), Cm(0.12), LARANJA)
-caixa(s, Cm(2.6), Cm(10.2), L - Cm(5.2), Cm(2.5),
-      "Classificação por Árvore de Decisão (ID3)  •  Busca em Grafos "
-      "(BFS, DFS, Dijkstra)  •  Ordenação (Heap, Quick, Merge)", 17, CINZA)
-caixa(s, Cm(2.6), Cm(14.2), L - Cm(5.2), Cm(2.0),
-      f"{AUTOR}\n{DISCIPLINA}  •  Prof.(a) {PROFESSOR}", 15, CINZA)
+forma(s, MSO_SHAPE.RECTANGLE, Cm(0), Cm(0), Cm(0.8), A, AZUL)
+texto(s, Cm(2.6), Cm(3.0), L - Cm(5.2), Cm(1.0),
+      "MINI PROJETO N2  ·  DESAFIO INTEGRADOR", 14, AZUL_MED, True)
+texto(s, Cm(2.6), Cm(4.4), L - Cm(7.0), Cm(4.4),
+      "Sistema de gestão\ninteligente de\nequipamentos de TI", 42, AZUL, True,
+      espaco=1.1)
+forma(s, MSO_SHAPE.RECTANGLE, Cm(2.6), Cm(10.4), Cm(5.0), Cm(0.12), LARANJA)
+texto(s, Cm(2.6), Cm(11.2), L - Cm(5.2), Cm(1.0),
+      "classificar   ·   buscar   ·   ordenar", 20, CINZA)
+texto(s, Cm(2.6), Cm(14.6), L - Cm(5.2), Cm(2.2),
+      f"{P1}  ·  {P2}  ·  {P3}  ·  {P4}\n{DISCIPLINA}  ·  Prof.(a) {PROFESSOR}",
+      13, CINZA)
 
 # =========================================================== 2. ROTEIRO
-s = slide_base("Roteiro da apresentação")
-tabela(s, ["Bloco", "Conteúdo", "Tempo"],
-       [["1", "O problema e a temática escolhida", "3 min"],
-        ["2", "Base de dados e classificação por Entropia e ID3", "4 min"],
-        ["3", "Buscas em grafos: BFS, DFS e Dijkstra", "4 min"],
-        ["4", "Ordenação: Heap Sort, Quick Sort e Merge Sort", "4 min"],
-        ["5", "Resultados experimentais e análise de complexidade", "3 min"]],
-       Cm(3.0), Cm(4.6), Cm(27.8), Cm(8.0), 16, [2.5, 20.3, 5.0])
-caixa(s, Cm(3.0), Cm(13.6), Cm(27.8), Cm(1.5),
-      "Demonstração ao vivo do sistema ao final de cada bloco.", 15, AZUL_CLARO, True)
+s = slide_limpo("Como vamos conduzir", "4 blocos · 15 minutos")
+blocos = [
+    ("01", "O problema\ne os dados", P1, "3 min"),
+    ("02", "Classificação\n(ID3)", P2, "4 min"),
+    ("03", "Busca\nem grafos", P3, "3 min"),
+    ("04", "Ordenação\ne conclusão", P4, "5 min"),
+]
+for i, (n, t, quem, tempo) in enumerate(blocos):
+    x = Cm(2.0) + i * Cm(7.6)
+    forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, Cm(5.0), Cm(6.9), Cm(8.2),
+          BRANCO, CINZA_FRACO, 1.25)
+    forma(s, MSO_SHAPE.RECTANGLE, x, Cm(5.0), Cm(6.9), Cm(0.2), AZUL_MED)
+    texto(s, x + Cm(0.7), Cm(5.8), Cm(5.5), Cm(1.4), n, 34, AZUL_FRACO, True)
+    texto(s, x + Cm(0.7), Cm(7.8), Cm(5.5), Cm(3.0), t, 20, AZUL, True)
+    texto(s, x + Cm(0.7), Cm(11.2), Cm(5.5), Cm(1.6),
+          f"{quem}\n{tempo}", 13, CINZA)
+    if i < 3:
+        rotulo_na_forma(
+            forma(s, MSO_SHAPE.RIGHT_ARROW, x + Cm(7.0), Cm(8.7), Cm(0.5),
+                  Cm(0.8), AZUL_FRACO), "")
+destaque(s, Cm(14.4), "Ao final de cada bloco, um resultado do sistema rodando "
+                      "de verdade — não só o conceito.", tam=16, altura=Cm(2.0))
 
 # ====================================================== BLOCO 1 (3 min)
-divisor("O problema e a temática", "BLOCO 1  –  3 minutos",
-        ["Contexto", "Problema", "Proposta", "Questão de pesquisa"])
+divisor("01", "O problema e os dados", P1, "3 minutos",
+        ["Contexto", "Proposta", "Base de dados"])
 
-s = slide_base("O problema", "BLOCO 1 – Contextualização")
-bullets(s, [
-    "Instituições de médio porte controlam o parque de TI em planilhas manuais.",
-    "A decisão de manter, reparar ou substituir um equipamento é subjetiva e "
-    "não fica registrada.",
-    "*Resultado: equipamentos sucateados continuam em uso e equipamentos úteis são "
-    "descartados.",
-    "Não há critério para priorizar rotas de manutenção entre os setores.",
-    "Relatórios de inventário precisam ser ordenados por valor, idade ou criticidade "
-    "— e a base cresce.",
-], y=Cm(4.6), tam=20)
+# ---- 1.1 o problema (3 cartoes, quase sem texto)
+s = slide_limpo("O que está errado hoje", "Bloco 1 · contexto", P1)
+card(s, Cm(2.0), Cm(4.6), Cm(9.3), Cm(8.0), "Controle em planilha",
+     "O parque de TI é acompanhado à mão.\nNinguém sabe o estado real do todo.",
+     AZUL_MED)
+card(s, Cm(12.3), Cm(4.6), Cm(9.3), Cm(8.0), "Decisão subjetiva",
+     "Manter, reparar ou trocar depende\nde quem olhou o equipamento.\nO critério não fica registrado.",
+     LARANJA)
+card(s, Cm(22.6), Cm(4.6), Cm(9.3), Cm(8.0), "A base cresce",
+     "Relatório manual deixa de funcionar\nquando o volume aumenta.",
+     AZUL_MED)
+destaque(s, Cm(13.4), "Resultado prático: equipamento sucateado continua em uso "
+                      "e equipamento útil vai para o descarte.", cor_texto=LARANJA,
+         cor_fundo=RGBColor(0xFD, 0xEE, 0xE6), altura=Cm(2.4))
 
-s = slide_base("A proposta", "BLOCO 1 – Temática e questão de pesquisa")
-bullets(s, [
-    "Um sistema que trata o mesmo conjunto de dados sob três perspectivas: "
-    "classificar, buscar e ordenar.",
-    "Base própria com 60 equipamentos e 11 atributos (mínimo exigido: 50).",
-    "Continuidade do projeto N1: o Bubble Sort daquele trabalho virou a "
-    "linha de base O(n²) desta comparação.",
-], y=Cm(4.4), tam=19)
-retangulo(s, Cm(1.6), Cm(11.0), L - Cm(3.2), Cm(2.6), CINZA_CLARO)
-caixa(s, Cm(2.2), Cm(11.5), L - Cm(4.4), Cm(2.0),
-      "Questão central: de que forma a escolha de diferentes algoritmos influencia o "
-      "desempenho e a qualidade da solução diante de diferentes volumes e "
-      "características de dados?", 17, AZUL, True)
-caixa(s, Cm(1.6), Cm(14.2), L - Cm(3.2), Cm(2.0),
-      "Hipóteses testadas:  H1 Merge Sort é o mais estável  •  H2 Quick Sort "
-      "degrada com dados ordenados  •  H3 BFS ≠ Dijkstra  •  H4 mais dados, "
-      "árvore mais estável", 14, CINZA)
+# ---- 1.2 a proposta: 3 pilares
+s = slide_limpo("Um dado, três perguntas", "Bloco 1 · proposta", P1)
+pilares = [
+    ("CLASSIFICAR", "Que decisão tomar\npara este equipamento?",
+     "Árvore de decisão ID3", AZUL_MED),
+    ("BUSCAR", "Qual o melhor caminho\nentre dois setores?",
+     "BFS · DFS · Dijkstra", LARANJA),
+    ("ORDENAR", "Como listar o inventário\nsem travar o relatório?",
+     "Heap · Quick · Merge", VERDE),
+]
+for i, (titulo, pergunta, tec, cor) in enumerate(pilares):
+    x = Cm(2.4) + i * Cm(10.0)
+    forma(s, MSO_SHAPE.OVAL, x + Cm(3.3), Cm(4.4), Cm(2.4), Cm(2.4), cor)
+    texto(s, x, Cm(7.3), Cm(9.0), Cm(1.0), titulo, 20, AZUL, True, PP_ALIGN.CENTER)
+    texto(s, x, Cm(8.6), Cm(9.0), Cm(2.4), pergunta, 16, CINZA, False,
+          PP_ALIGN.CENTER)
+    texto(s, x, Cm(11.4), Cm(9.0), Cm(1.0), tec, 13, cor, True, PP_ALIGN.CENTER)
+destaque(s, Cm(13.6), "Pergunta central: a escolha do algoritmo muda o resultado "
+                      "quando o volume e a ordem dos dados mudam?", altura=Cm(2.2))
+
+# ---- 1.3 a base de dados em KPIs
+s = slide_limpo("A base que alimenta tudo", "Bloco 1 · 100% construída por nós", P1)
+kpi(s, Cm(2.0), Cm(4.8), Cm(7.0), "60", "equipamentos cadastrados\n(mínimo exigido: 50)")
+kpi(s, Cm(9.8), Cm(4.8), Cm(7.0), "11", "atributos por equipamento")
+kpi(s, Cm(17.6), Cm(4.8), Cm(7.0), "12", "setores — viram os vértices do grafo")
+kpi(s, Cm(25.4), Cm(4.8), Cm(6.6), "3", "decisões possíveis:\nmanter · manutenção · substituir",
+    LARANJA)
+texto(s, Cm(2.0), Cm(9.6), L - Cm(4.0), Cm(1.0),
+      "Os quatro atributos que o algoritmo usa para decidir", 16, AZUL, True)
+for i, (nome, valores) in enumerate([
+        ("Idade", "novo · intermediário · antigo"),
+        ("Uso", "leve · moderado · intenso"),
+        ("Desempenho", "alto · médio · baixo"),
+        ("Estado", "bom · regular · ruim")]):
+    x = Cm(2.0) + i * Cm(7.6)
+    forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, Cm(11.0), Cm(6.9), Cm(2.4),
+          AZUL_FRACO)
+    texto(s, x + Cm(0.6), Cm(11.4), Cm(5.8), Cm(0.8), nome, 16, AZUL, True)
+    texto(s, x + Cm(0.6), Cm(12.3), Cm(5.8), Cm(0.9), valores, 12, CINZA)
+destaque(s, Cm(14.4), "O sistema faz o ciclo completo sobre essa base: inserir, "
+                      "consultar, atualizar, remover e salvar em CSV.", tam=16,
+         altura=Cm(2.0))
 
 # ====================================================== BLOCO 2 (4 min)
-divisor("Base de dados e classificação", "BLOCO 2  –  4 minutos",
-        ["Estrutura", "Entropia", "Ganho de informação", "Árvore ID3", "Validação"])
+divisor("02", "Classificação", P2, "4 minutos",
+        ["Entropia", "Ganho de informação", "A árvore", "Validação"])
 
-s = slide_base("Módulo 1 – A base de dados", "BLOCO 2 – 60 registros, 11 atributos")
-tabela(s, ["Atributo", "Valores", "Papel no sistema"],
-       [["Idade", "Novo / Intermediario / Antigo", "Atributo do ID3"],
-        ["Uso", "Leve / Moderado / Intenso", "Atributo do ID3"],
-        ["Desempenho", "Alto / Medio / Baixo", "Atributo do ID3"],
-        ["Estado", "Bom / Regular / Ruim", "Atributo do ID3"],
-        ["Decisao", "Manter / Manutencao / Substituir", "Variável alvo"],
-        ["Valor, IdadeAnos", "numéricos", "Chaves de ordenação"],
-        ["Setor", "12 setores", "Vértices do grafo"]],
-       Cm(2.0), Cm(4.6), Cm(29.8), Cm(8.0), 15, [6.0, 13.0, 10.8])
-caixa(s, Cm(2.0), Cm(13.8), Cm(29.8), Cm(1.5),
-      "Operações: inserir, consultar, atualizar, remover, salvar e carregar CSV  "
-      "—  Distribuição: 25 Substituir, 20 Manutencao, 15 Manter", 15, CINZA)
+# ---- 2.1 entropia: termometro
+s = slide_limpo("Quanta incerteza existe na base?", "Bloco 2 · entropia", P2)
+texto(s, Cm(2.0), Cm(4.6), Cm(15.0), Cm(1.4),
+      "H(S) = − Σ p · log₂ p", 32, AZUL_MED, True)
+texto(s, Cm(2.0), Cm(6.6), Cm(15.5), Cm(5.0),
+      "Entropia é uma medida de bagunça.\n\n"
+      "Tudo igual → 0.\nTotalmente misturado → o máximo.\n\n"
+      "Nossa base está quase no máximo: as três decisões aparecem "
+      "em quantidades parecidas.", 17, CINZA, espaco=1.35)
+# termometro horizontal
+forma(s, MSO_SHAPE.RECTANGLE, Cm(19.0), Cm(7.6), Cm(12.8), Cm(1.1), CINZA_FRACO)
+forma(s, MSO_SHAPE.RECTANGLE, Cm(19.0), Cm(7.6), Cm(12.55), Cm(1.1), LARANJA)
+texto(s, Cm(19.0), Cm(6.6), Cm(4.0), Cm(0.8), "0 — tudo igual", 12, CINZA)
+texto(s, Cm(27.8), Cm(6.6), Cm(4.0), Cm(0.8), "1,59 — máximo", 12, CINZA,
+      False, PP_ALIGN.RIGHT)
+texto(s, Cm(19.0), Cm(9.0), Cm(12.8), Cm(2.0),
+      "1,55 bits", 40, AZUL, True, PP_ALIGN.CENTER)
+texto(s, Cm(19.0), Cm(11.4), Cm(12.8), Cm(1.0),
+      "a base é bastante impura", 15, CINZA, False, PP_ALIGN.CENTER)
+destaque(s, Cm(14.0), "Base impura é boa notícia aqui: há muito a ganhar "
+                      "escolhendo bem a primeira pergunta da árvore.", altura=Cm(2.2))
 
-s = slide_base("Módulo 2 – Entropia", "BLOCO 2 – Quanta desordem há na base?")
-retangulo(s, Cm(1.6), Cm(4.4), L - Cm(3.2), Cm(2.2), CINZA_CLARO)
-caixa(s, Cm(2.2), Cm(5.0), L - Cm(4.4), Cm(1.4),
-      "H(S) = − Σ p(i) · log₂ p(i)", 26, AZUL, True, PP_ALIGN.CENTER)
-bullets(s, [
-    "Conjunto puro (uma só classe) → H = 0.   Conjunto 50/50 → H = 1 bit.",
-    "Na nossa base: Manter = 15, Manutencao = 20, Substituir = 25, em 60 registros.",
-    "*H(S) = 1,5546 bits — muito perto do máximo teórico log₂3 = 1,585.",
-    "Leitura: a base é bastante impura, logo há muito a ganhar escolhendo bem o "
-    "primeiro atributo.",
-], y=Cm(7.6), tam=19)
+# ---- 2.2 ganho de informacao: barras
+s = slide_limpo("Qual pergunta fazer primeiro?", "Bloco 2 · ganho de informação", P2)
+texto(s, Cm(2.0), Cm(4.4), L - Cm(4.0), Cm(0.9),
+      "Quanto cada atributo reduz a incerteza (em bits)", 15, CINZA)
+dados_ganho = [("Estado", 0.9533, LARANJA), ("Desempenho", 0.3813, AZUL_MED),
+               ("Idade", 0.3292, AZUL_MED), ("Uso", 0.0449, CINZA)]
+for i, (nome, v, cor) in enumerate(dados_ganho):
+    barra(s, Cm(2.6), Cm(5.9) + i * Cm(1.75), Cm(17.0), Cm(1.1),
+          v / 1.0, nome, seg(v, 2), cor, tam_rotulo=17)
+destaque(s, Cm(13.4), "Estado vai para a raiz: corta a incerteza em 61%. "
+                      "Uso parece inútil aqui — e ainda assim decide um ramo "
+                      "lá na frente, porque o critério é guloso e local.",
+         altura=Cm(2.6))
 
-s = slide_base("Módulo 2 – Ganho de informação",
-               "BLOCO 2 – Qual atributo pergunta primeiro?")
-caixa(s, Cm(1.6), Cm(4.2), L - Cm(3.2), Cm(1.0),
-      "Ganho(S, A) = H(S) − Σ (|Sv| / |S|) · H(Sv)", 20, AZUL, True)
-tabela(s, ["Atributo", "H(S|A)", "Ganho(S, A)"],
-       [["Estado", "0,6013", "0,9533"],
-        ["Desempenho", "1,1732", "0,3813"],
-        ["Idade", "1,2254", "0,3292"],
-        ["Uso", "1,5096", "0,0449"]],
-       Cm(4.0), Cm(6.0), Cm(25.8), Cm(5.0), 16, [10.0, 7.9, 7.9], destacar={0})
-caixa(s, Cm(4.0), Cm(12.2), Cm(25.8), Cm(2.5),
-      "O atributo Estado reduz a entropia em 61% — vai para a raiz.\n"
-      "O atributo Uso parece inútil (0,0449 bit), mas será decisivo dentro de um ramo: "
-      "o critério do ID3 é guloso e local.", 16, CINZA)
+# ---- 2.3 a arvore desenhada
+s = slide_limpo("A árvore que o sistema construiu", "Bloco 2 · regras legíveis por humanos", P2)
+# raiz
+raiz = forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, Cm(13.4), Cm(4.4), Cm(7.0), Cm(1.5),
+             AZUL)
+rotulo_na_forma(raiz, "Estado?", 20)
+ramos = [
+    ("Bom", Cm(2.4), AZUL_MED, "Desempenho?", False),
+    ("Regular", Cm(13.4), AZUL_MED, "Desempenho?", False),
+    ("Ruim", Cm(24.4), LARANJA, "SUBSTITUIR", True),
+]
+for rotulo, x, cor, conteudo, folha in ramos:
+    linha_reta(s, Cm(16.9), Cm(5.9), x + Cm(3.5), Cm(7.6), CINZA_FRACO, 2.0)
+    texto(s, x, Cm(6.7), Cm(7.0), Cm(0.8), rotulo, 13, CINZA, True, PP_ALIGN.CENTER)
+    sh = forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, Cm(7.6), Cm(7.0), Cm(1.4), cor)
+    rotulo_na_forma(sh, conteudo, 17)
+folhas = [
+    (Cm(2.4), "MANTER\n11 equipamentos", VERDE),
+    (Cm(13.4), "MANUTENÇÃO\n15 equipamentos", AZUL_MED),
+    (Cm(24.4), "decisão imediata\n18 equipamentos", LARANJA),
+]
+for x, conteudo, cor in folhas:
+    linha_reta(s, x + Cm(3.5), Cm(9.0), x + Cm(3.5), Cm(10.2), CINZA_FRACO, 2.0)
+    forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, Cm(10.2), Cm(7.0), Cm(2.0),
+          BRANCO, cor, 1.5)
+    texto(s, x + Cm(0.4), Cm(10.7), Cm(6.2), Cm(1.4), conteudo, 14, cor, True,
+          PP_ALIGN.CENTER)
+destaque(s, Cm(13.0), "13 nós, profundidade 4 — e cada caminho vira uma frase: "
+                      "“se o estado é ruim, substituir”. É isso que torna a "
+                      "decisão auditável.", altura=Cm(2.4))
 
-s = slide_base("Módulo 2 – A árvore ID3", "BLOCO 2 – 13 nós, 9 folhas, profundidade 4")
-monoespacado(s, [
-    "[RAIZ] Estado?  (n=60, H=1.5546)",
-    "    [Bom] Desempenho?  (n=20, H=0.8113)",
-    "        [Alto]  --> MANTER      (n=11)",
-    "        [Baixo] --> MANUTENCAO  (n=1)",
-    "        [Medio] Uso?  (n=8, H=1.0000)",
-    "            [Intenso]  --> MANUTENCAO  (n=4)",
-    "            [Leve]     --> MANTER      (n=1)",
-    "            [Moderado] --> MANTER      (n=3)",
-    "    [Regular] Desempenho?  (n=22, H=0.9024)",
-    "        [Alto]  --> MANUTENCAO  (n=4)",
-    "        [Baixo] --> SUBSTITUIR  (n=7)",
-    "        [Medio] --> MANUTENCAO  (n=11)",
-    "    [Ruim] --> SUBSTITUIR  (n=18)",
-], Cm(1.6), Cm(4.4), 13, largura=Cm(17.5))
-caixa(s, Cm(19.6), Cm(4.6), Cm(12.6), Cm(9.0),
-      "Regras extraídas:\n\n"
-      "SE Estado = Ruim\nENTÃO Substituir  (18)\n\n"
-      "SE Estado = Bom E Desempenho = Alto\nENTÃO Manter  (11)\n\n"
-      "SE Estado = Regular E Desempenho = Medio\nENTÃO Manutencao  (11)", 15, AZUL)
+# ---- 2.4 validacao  [OPC na versao de 10 min]
+s = slide_limpo("Funciona com dado que nunca viu?", "Bloco 2 · validação 70/30", P2)
+kpi(s, Cm(2.0), Cm(5.0), Cm(7.4), "42", "registros para treinar")
+kpi(s, Cm(10.2), Cm(5.0), Cm(7.4), "18", "registros de teste\n(nunca vistos)")
+kpi(s, Cm(18.4), Cm(5.0), Cm(7.4), "100%", "de acerto no teste", VERDE, 42)
+imagem(s, "grafico_id3.png", Cm(21.6), Cm(9.2), Cm(10.6))
+texto(s, Cm(2.0), Cm(9.6), Cm(18.0), Cm(4.0),
+      "A ressalva honesta: a base é simulada por uma regra determinística, "
+      "sem ruído. Em dado real a acurácia cairia.\n\n"
+      "O que o experimento mostra de fato: o algoritmo reconstruiu sozinho, "
+      "a partir dos dados, a regra de negócio que usamos para gerá-los.",
+      16, CINZA, espaco=1.35)
+destaque(s, Cm(14.6), "Com 15 registros a árvore tinha 10 nós e 93% de acerto. "
+                      "A partir de 30 ela estabiliza.", tam=15, altura=Cm(1.8))
 
-s = slide_base("Módulo 2 – Validação", "BLOCO 2 – Testes com registros nunca vistos")
-bullets(s, [
-    "Divisão 70 / 30: árvore treinada com 42 registros, testada com 18.",
-    "*Acerto no conjunto de teste: 18 / 18 = 100%.",
-    "Ressalva honesta: a base é simulada por regra determinística, sem ruído — "
-    "em dados reais a acurácia seria menor.",
-    "O que o experimento prova: o ID3 reconstruiu integralmente a regra de negócio a "
-    "partir dos dados.",
-    "Com 15 registros: 10 nós e 93,3% de acerto; a partir de 30 registros estabiliza "
-    "em 13 nós (hipótese H4).",
-], y=Cm(4.4), w=Cm(18.4), tam=17)
-imagem(s, "grafico_id3.png", Cm(20.4), Cm(5.4), Cm(12.2))
+# ====================================================== BLOCO 3 (3 min)
+divisor("03", "Busca em grafos", P3, "3 minutos",
+        ["A rede", "Três estratégias", "Escalabilidade"])
 
-# ====================================================== BLOCO 3 (4 min)
-divisor("Busca em grafos", "BLOCO 3  –  4 minutos",
-        ["O grafo", "BFS", "DFS", "Dijkstra", "Escalabilidade"])
+# ---- 3.1 o grafo desenhado
+s = slide_limpo("A instituição vista como rede", "Bloco 3 · 12 setores, 17 enlaces", P3)
+nos = {
+    "CPD": (Cm(3.0), Cm(8.4)),
+    "Admin.": (Cm(10.0), Cm(5.4)),
+    "Financeiro": (Cm(17.0), Cm(5.4)),
+    "Diretoria": (Cm(17.0), Cm(11.4)),
+    "Sala de\nReuniões": (Cm(25.4), Cm(8.4)),
+}
+arestas = [("CPD", "Admin.", "5"), ("Admin.", "Financeiro", "2"),
+           ("Financeiro", "Diretoria", "3"), ("Financeiro", "Sala de\nReuniões", "6"),
+           ("Diretoria", "Sala de\nReuniões", "2"), ("CPD", "Diretoria", "14")]
+LARG_NO, ALT_NO = Cm(5.0), Cm(2.0)
+for a, b, peso in arestas:
+    xa, ya = nos[a]
+    xb, yb = nos[b]
+    cor = LARANJA if peso == "14" else CINZA_FRACO
+    linha_reta(s, xa + LARG_NO / 2, ya + ALT_NO / 2, xb + LARG_NO / 2,
+               yb + ALT_NO / 2, cor, 2.5)
+    mx = (xa + xb) / 2 + LARG_NO / 2 - Cm(0.6)
+    my = (ya + yb) / 2 + ALT_NO / 2 - Cm(0.45)
+    forma(s, MSO_SHAPE.OVAL, mx, my, Cm(1.2), Cm(0.9), BRANCO)
+    texto(s, mx, my + Cm(0.1), Cm(1.2), Cm(0.7), peso, 12,
+          LARANJA if peso == "14" else CINZA, True, PP_ALIGN.CENTER)
+for nome, (x, y) in nos.items():
+    cor = AZUL if nome in ("CPD", "Sala de\nReuniões") else AZUL_MED
+    rotulo_na_forma(
+        forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, LARG_NO, ALT_NO, cor),
+        nome, 14)
+texto(s, Cm(2.0), Cm(14.0), Cm(14.0), Cm(1.6),
+      "Setor = vértice.   Enlace = aresta.   Custo do enlace = peso.", 16, CINZA)
+texto(s, Cm(17.0), Cm(14.0), Cm(15.0), Cm(2.0),
+      "O enlace CPD → Diretoria é direto, mas custa 14: é o atalho caro "
+      "que separa os três algoritmos.", 15, LARANJA, True)
 
-s = slide_base("Módulo 3 – A rede como grafo", "BLOCO 3 – 12 vértices, 17 arestas")
-bullets(s, [
-    "Vértices = setores da instituição.  Arestas = enlaces de rede.  "
-    "Peso = custo do enlace.",
-    "Estrutura: lista de adjacência — espaço O(V + E), contra O(V²) da matriz.",
-], y=Cm(4.4), tam=19)
-monoespacado(s, [
-    "CPD            -> Suporte(2), Administrativo(5), Laboratorio1(4), Diretoria(14)",
-    "Administrativo -> CPD(5), Financeiro(2), Recepcao(3)",
-    "Financeiro     -> Administrativo(2), Diretoria(3), SalaReunioes(6)",
-    "Diretoria      -> CPD(14), Financeiro(3), SalaReunioes(2)",
-    "...",
-], Cm(1.8), Cm(8.2), 12, largura=Cm(30.0))
-retangulo(s, Cm(1.6), Cm(12.0), L - Cm(3.2), Cm(2.4), CINZA_CLARO)
-caixa(s, Cm(2.2), Cm(12.5), L - Cm(4.4), Cm(1.8),
-      "Atenção: BFS e DFS são estratégias de exploração. Dijkstra é um algoritmo de "
-      "caminho mínimo com pesos não negativos. Não são três versões da mesma coisa.",
-      16, AZUL, True)
+# ---- 3.2 tres estrategias, mesmo destino
+s = slide_limpo("Mesmo destino, três estratégias", "Bloco 3 · do CPD até a Sala de Reuniões", P3)
+estrategias = [
+    ("BFS", "fila (FIFO)", "2", "16", "menos saltos", LARANJA, "paga o atalho caro"),
+    ("DFS", "pilha (LIFO)", "3", "13", "menos visitas", AZUL_MED, "sem garantia nenhuma"),
+    ("Dijkstra", "fila de prioridade", "4", "12", "menor custo", VERDE, "o caminho que importa"),
+]
+for i, (nome, estrut, saltos, custo, forca, cor, nota) in enumerate(estrategias):
+    y = Cm(4.8) + i * Cm(3.1)
+    forma(s, MSO_SHAPE.RECTANGLE, Cm(2.0), y, Cm(0.14), Cm(2.6), cor)
+    texto(s, Cm(2.6), y, Cm(6.6), Cm(1.0), nome, 22, AZUL, True)
+    texto(s, Cm(2.6), y + Cm(1.3), Cm(6.6), Cm(0.9), estrut, 13, CINZA)
+    texto(s, Cm(10.0), y + Cm(0.1), Cm(4.0), Cm(1.6), saltos, 30, cor, True,
+          PP_ALIGN.CENTER)
+    texto(s, Cm(10.0), y + Cm(1.8), Cm(4.0), Cm(0.8), "saltos", 12, CINZA,
+          False, PP_ALIGN.CENTER)
+    texto(s, Cm(15.0), y + Cm(0.1), Cm(4.0), Cm(1.6), custo, 30, cor, True,
+          PP_ALIGN.CENTER)
+    texto(s, Cm(15.0), y + Cm(1.8), Cm(4.0), Cm(0.8), "custo real", 12, CINZA,
+          False, PP_ALIGN.CENTER)
+    rotulo_na_forma(forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, Cm(20.2), y + Cm(0.3),
+                          Cm(5.6), Cm(1.4), cor), forca, 15)
+    texto(s, Cm(26.4), y + Cm(0.6), Cm(5.6), Cm(1.4), nota, 14, CINZA)
+destaque(s, Cm(14.4), "O caminho mais curto em saltos não é o mais barato. "
+                      "Quem ignora o peso escolhe errado — 25% mais caro, "
+                      "neste grafo.", altura=Cm(2.2))
 
-s = slide_base("Módulo 3 – Os três algoritmos no mesmo percurso",
-               "BLOCO 3 – CPD → SalaReunioes")
-tabela(s, ["Algoritmo", "Estrutura", "Caminho", "Arestas", "Custo", "Operações"],
-       [["BFS", "Fila (FIFO)", rede("BFS")["caminho"].replace(" -> ", " → "),
-         rede("BFS")["arestas"], rede("BFS")["custo"], rede("BFS")["operacoes"]],
-        ["DFS", "Pilha (LIFO)", rede("DFS")["caminho"].replace(" -> ", " → "),
-         rede("DFS")["arestas"], rede("DFS")["custo"], rede("DFS")["operacoes"]],
-        ["Dijkstra", "Fila de prioridade",
-         rede("Dijkstra")["caminho"].replace(" -> ", " → "),
-         rede("Dijkstra")["arestas"], rede("Dijkstra")["custo"],
-         rede("Dijkstra")["operacoes"]]],
-       Cm(1.4), Cm(4.4), Cm(31.0), Cm(5.5), 13, [3.6, 5.2, 12.6, 3.0, 3.0, 3.6],
-       destacar={2})
-bullets(s, [
-    "*BFS vence em saltos (2 arestas), mas paga custo 16 pelo enlace caro CPD→Diretoria.",
-    "*Dijkstra usa 4 arestas e paga apenas 12 — 25% mais barato. Hipótese H3 confirmada.",
-    "DFS chega ao destino visitando só 5 vértices, mas sem garantia nenhuma de otimalidade.",
-], y=Cm(10.6), tam=17)
+# ---- 3.3 escalabilidade  [OPC na versao de 10 min]
+s = slide_limpo("E quando a rede cresce?", "Bloco 3 · de 100 a 10.000 vértices", P3)
+imagem(s, "grafico_busca.png", Cm(4.6), Cm(4.4), Cm(24.6))
+destaque(s, Cm(14.6), "Os três crescem de forma linear. O Dijkstra custa mais "
+                      "porque reorganiza a fila a cada passo — é o preço de "
+                      "olhar o peso.", tam=16, altura=Cm(2.0))
 
-s = slide_base("Módulo 3 – Escalabilidade", "BLOCO 3 – Grafos de 100 a 10.000 vértices")
-imagem(s, "grafico_busca.png", Cm(3.4), Cm(4.4), Cm(27.0))
-caixa(s, Cm(3.4), Cm(14.4), Cm(27.0), Cm(2.0),
-      "Os três crescem linearmente com V + E. O Dijkstra é consistentemente mais caro "
-      "em tempo: paga O(log V) por operação na fila de prioridade — esse é o preço "
-      "de considerar os pesos.", 16, CINZA)
+# ====================================================== BLOCO 4 (5 min)
+divisor("04", "Ordenação e conclusão", P4, "5 minutos",
+        ["Três algoritmos", "O caso extremo", "Complexidade", "Conclusão"])
 
-# ====================================================== BLOCO 4 (4 min)
-divisor("Ordenação", "BLOCO 4  –  4 minutos",
-        ["Heap Sort", "Quick Sort", "Merge Sort", "O pior caso"])
+# ---- 4.1 os tres algoritmos em cartoes
+s = slide_limpo("Três formas de ordenar", "Bloco 4 · todos implementados do zero", P4)
+algs = [
+    ("Heap Sort", "Monta um monte dentro do\npróprio vetor e retira sempre\no maior.",
+     "O(n log n) sempre\nmemória O(1)", AZUL_MED),
+    ("Quick Sort", "Escolhe um pivô, separa\nmenores e maiores, repete\nnos dois lados.",
+     "O(n log n) médio\nO(n²) no pior caso", LARANJA),
+    ("Merge Sort", "Divide ao meio até sobrar um\ne vai intercalando de volta\nem ordem.",
+     "O(n log n) sempre\nmemória O(n)", VERDE),
+]
+for i, (nome, ideia, big_o, cor) in enumerate(algs):
+    x = Cm(2.0) + i * Cm(10.0)
+    card(s, x, Cm(4.6), Cm(9.3), Cm(7.6), nome, ideia, cor, 22, 15)
+    forma(s, MSO_SHAPE.RECTANGLE, x + Cm(0.7), Cm(10.0), Cm(7.9), Cm(0.06),
+          CINZA_FRACO)
+    texto(s, x + Cm(0.7), Cm(10.4), Cm(7.9), Cm(1.6), big_o, 14, cor, True)
+destaque(s, Cm(13.4), "Contamos comparações e movimentações, não só o relógio: "
+                      "assim o resultado não depende da máquina que rodou.",
+         tam=16, altura=Cm(2.0))
 
-s = slide_base("Módulo 4 – Os três algoritmos", "BLOCO 4 – Como cada um funciona")
-tabela(s, ["Algoritmo", "Ideia central", "Tempo", "Espaço", "Estável"],
-       [["Heap Sort", "Heap máximo no próprio vetor; extrai a raiz n vezes",
-         "O(n log n) sempre", "O(1)", "Não"],
-        ["Quick Sort", "Divisão e conquista com pivô e particionamento",
-         "O(n log n) médio / O(n²) pior", "O(log n)", "Não"],
-        ["Merge Sort", "Divide ao meio e intercala as metades ordenadas",
-         "O(n log n) sempre", "O(n)", "Sim"],
-        ["Bubble Sort (N1)", "Trocas sucessivas entre vizinhos",
-         "O(n) melhor / O(n²) pior", "O(1)", "Sim"]],
-       Cm(1.4), Cm(4.6), Cm(31.0), Cm(8.0), 14, [5.4, 12.0, 7.6, 3.0, 3.0])
-caixa(s, Cm(1.4), Cm(13.8), Cm(31.0), Cm(1.5),
-      "Todos implementados do zero, com contagem de comparações e movimentações — "
-      "métrica que independe da máquina.", 15, AZUL_CLARO, True)
+# ---- 4.2 o resultado que importa
+s = slide_limpo("O mesmo algoritmo, dois resultados", "Bloco 4 · 10.000 itens já ordenados", P4)
+texto(s, Cm(2.0), Cm(4.4), L - Cm(4.0), Cm(0.9),
+      "Tempo para ordenar uma lista que já estava em ordem", 15, CINZA)
+casos = [
+    ("Quick Sort · pivô fixo", 1.0, seg(ord_("Quick Sort (pivo fixo)", "ordenado"), 2) + " s", LARANJA),
+    ("Quick Sort · mediana de 3", 0.0028, seg(ord_("Quick Sort (mediana de 3)", "ordenado"), 3) + " s", VERDE),
+    ("Merge Sort", 0.0036, seg(ord_("Merge Sort", "ordenado"), 3) + " s", AZUL_MED),
+    ("Heap Sort", 0.0058, seg(ord_("Heap Sort", "ordenado"), 3) + " s", AZUL_MED),
+]
+for i, (nome, fr, v, cor) in enumerate(casos):
+    barra(s, Cm(2.6), Cm(5.9) + i * Cm(1.7), Cm(16.0), Cm(1.0), fr, nome, v,
+          cor, tam_rotulo=16)
+destaque(s, Cm(13.2),
+         "Com pivô fixo, cada divisão deixa um lado vazio: em vez de cortar "
+         "pela metade, o algoritmo remove um elemento por vez e cai em O(n²).\n"
+         "Trocando só a escolha do pivô: 380× menos trabalho.",
+         cor_texto=LARANJA, cor_fundo=RGBColor(0xFD, 0xEE, 0xE6), tam=16,
+         altura=Cm(2.8))
 
-s = slide_base("Módulo 4 – Resultados com n = 10.000",
-               "BLOCO 4 – Mesma massa de dados para todos")
-tabela(s, ["Algoritmo", "Aleatório (s)", "Ordenado (s)", "Inverso (s)",
-           "Comparações (aleatório)"],
-       [["Heap Sort", seg(ord_("Heap Sort", "aleatorio")),
-         seg(ord_("Heap Sort", "ordenado")), seg(ord_("Heap Sort", "inverso")),
-         num(ord_("Heap Sort", "aleatorio", campo="comparacoes"))],
-        ["Quick Sort (pivô fixo)", seg(ord_("Quick Sort (pivo fixo)", "aleatorio")),
-         seg(ord_("Quick Sort (pivo fixo)", "ordenado")),
-         seg(ord_("Quick Sort (pivo fixo)", "inverso")),
-         num(ord_("Quick Sort (pivo fixo)", "aleatorio", campo="comparacoes"))],
-        ["Quick Sort (mediana 3)", seg(ord_("Quick Sort (mediana de 3)", "aleatorio")),
-         seg(ord_("Quick Sort (mediana de 3)", "ordenado")),
-         seg(ord_("Quick Sort (mediana de 3)", "inverso")),
-         num(ord_("Quick Sort (mediana de 3)", "aleatorio", campo="comparacoes"))],
-        ["Merge Sort", seg(ord_("Merge Sort", "aleatorio")),
-         seg(ord_("Merge Sort", "ordenado")), seg(ord_("Merge Sort", "inverso")),
-         num(ord_("Merge Sort", "aleatorio", campo="comparacoes"))],
-        ["Bubble Sort (N1)", seg(ord_("Bubble Sort (base N1)", "aleatorio")),
-         seg(ord_("Bubble Sort (base N1)", "ordenado")),
-         seg(ord_("Bubble Sort (base N1)", "inverso")),
-         num(ord_("Bubble Sort (base N1)", "aleatorio", campo="comparacoes"))]],
-       Cm(1.4), Cm(4.6), Cm(31.0), Cm(7.0), 14, [7.4, 5.9, 5.9, 5.9, 5.9],
+# ---- 4.3 complexidade  [OPC na versao de 10 min: comentar sem a tabela]
+s = slide_limpo("O que a teoria previa", "Bloco 4 · notação Big O", P4)
+tabela(s, ["", "Melhor caso", "Caso médio", "Pior caso", "Memória"],
+       [["Heap Sort", "n log n", "n log n", "n log n", "O(1)"],
+        ["Quick Sort (pivô fixo)", "n log n", "n log n", "n²", "O(log n)"],
+        ["Merge Sort", "n log n", "n log n", "n log n", "O(n)"],
+        ["Bubble Sort (projeto N1)", "n", "n²", "n²", "O(1)"],
+        ["BFS / DFS", "V + E", "V + E", "V + E", "O(V)"],
+        ["Dijkstra", "(V+E) log V", "(V+E) log V", "(V+E) log V", "O(V)"]],
+       Cm(2.6), Cm(4.8), Cm(28.6), Cm(8.0), 15, [9.0, 4.9, 4.9, 4.9, 4.9],
        destacar={1})
-bullets(s, [
-    "*Com dados já ordenados o Quick Sort de pivô fixo vira o pior de todos: "
-    f"{seg(ord_('Quick Sort (pivo fixo)', 'ordenado'), 3)} s.",
-    f"O Bubble Sort, nesse mesmo cenário, é o mais rápido "
-    f"({seg(ord_('Bubble Sort (base N1)', 'ordenado'), 5)} s): o melhor caso dele é O(n).",
-], y=Cm(12.4), tam=17)
+destaque(s, Cm(13.6), "A teoria acertou todas as previsões. O que ela não diz "
+                      "é em que estado os seus dados chegam — e foi justamente "
+                      "isso que decidiu o experimento.", tam=16, altura=Cm(2.2))
 
-s = slide_base("Módulo 4 – O pior caso do Quick Sort",
-               "BLOCO 4 – Por que o pivô importa tanto")
-imagem(s, "grafico_ordenacao_tempo.png", Cm(1.6), Cm(4.4), Cm(30.6))
-retangulo(s, Cm(1.6), Cm(12.6), L - Cm(3.2), Cm(4.2), CINZA_CLARO)
-caixa(s, Cm(2.2), Cm(13.1), L - Cm(4.4), Cm(3.4),
-      f"Pivô fixo + vetor ordenado: toda partição gera um lado vazio e outro com n−1 "
-      f"elementos. Em vez de dividir pela metade, remove um por vez → O(n²).\n"
-      f"{num(ord_('Quick Sort (pivo fixo)', 'ordenado', campo='comparacoes'))} comparações "
-      f"= exatamente n(n−1)/2.   Com mediana de três: apenas "
-      f"{num(ord_('Quick Sort (mediana de 3)', 'ordenado', campo='comparacoes'))}. "
-      f"Mesmo algoritmo, 380× menos trabalho.", 16, AZUL, True)
+# ---- 4.4 conclusao
+s = slide_limpo("O que levamos deste projeto", "Bloco 4 · conclusão", P4)
+texto(s, Cm(2.0), Cm(4.6), Cm(18.4), Cm(7.0),
+      "A maior diferença que medimos não foi entre algoritmos diferentes.\n"
+      "Foi entre duas versões do mesmo Quick Sort.\n\n"
+      "A complexidade assintótica diz o comportamento esperado.\n"
+      "Ela não substitui conhecer a ordem prévia dos seus dados.",
+      19, AZUL, True, espaco=1.25)
+forma(s, MSO_SHAPE.ROUNDED_RECTANGLE, Cm(21.4), Cm(4.6), Cm(10.5), Cm(8.4),
+      BRANCO, CINZA_FRACO, 1.25)
+texto(s, Cm(22.2), Cm(5.2), Cm(9.0), Cm(1.0), "Escolha para o sistema", 17,
+      AZUL, True)
+for i, (onde, qual, cor) in enumerate([
+        ("Relatórios", "Merge Sort — previsível", VERDE),
+        ("Rotas de manutenção", "Dijkstra — considera o custo", AZUL_MED),
+        ("Triagem de equipamento", "ID3 — gera regra auditável", LARANJA)]):
+    y = Cm(6.8) + i * Cm(2.0)
+    forma(s, MSO_SHAPE.RECTANGLE, Cm(22.2), y, Cm(0.12), Cm(1.5), cor)
+    texto(s, Cm(22.7), y, Cm(8.6), Cm(0.8), onde, 14, AZUL, True)
+    texto(s, Cm(22.7), y + Cm(0.8), Cm(8.6), Cm(0.8), qual, 13, CINZA)
+destaque(s, Cm(14.0), "Limites assumidos: base sem ruído, ID3 sem poda e só "
+                      "para atributos categóricos. Próximo passo natural: poda "
+                      "e razão de ganho (C4.5).", tam=15, altura=Cm(2.2))
 
-# ====================================================== BLOCO 5 (3 min)
-divisor("Resultados e complexidade", "BLOCO 5  –  3 minutos",
-        ["Big O", "Hipóteses", "Conclusão"])
-
-s = slide_base("Módulo 5 – Análise de complexidade", "BLOCO 5 – Notação Big O")
-tabela(s, ["Algoritmo", "Melhor", "Médio", "Pior", "Espaço"],
-       [["Heap Sort", "O(n log n)", "O(n log n)", "O(n log n)", "O(1)"],
-        ["Quick Sort (pivô fixo)", "O(n log n)", "O(n log n)", "O(n²)", "O(log n)"],
-        ["Merge Sort", "O(n log n)", "O(n log n)", "O(n log n)", "O(n)"],
-        ["Bubble Sort (N1)", "O(n)", "O(n²)", "O(n²)", "O(1)"],
-        ["BFS / DFS", "O(V + E)", "O(V + E)", "O(V + E)", "O(V)"],
-        ["Dijkstra (heap)", "O((V+E) log V)", "O((V+E) log V)", "O((V+E) log V)", "O(V)"],
-        ["ID3 (treino)", "O(a · n · v)", "O(a · n · v)", "O(a · n · v)", "O(nós)"]],
-       Cm(1.8), Cm(4.6), Cm(30.2), Cm(9.0), 14, [7.4, 5.7, 5.7, 5.7, 5.7])
-caixa(s, Cm(1.8), Cm(14.4), Cm(30.2), Cm(1.5),
-      "Maior consumo de memória: Merge Sort — "
-      f"{num(ord_('Merge Sort', 'aleatorio', campo='movimentacoes'))} movimentações "
-      f"contra {num(ord_('Heap Sort', 'aleatorio', campo='movimentacoes'))} do Heap Sort.",
-      15, CINZA)
-
-s = slide_base("As quatro hipóteses", "BLOCO 5 – Confirmadas pelos experimentos")
-tabela(s, ["Hipótese", "Veredito", "Evidência"],
-       [["H1 – Merge Sort é o mais estável", "Confirmada",
-         f"{num(ord_('Merge Sort', 'ordenado', campo='comparacoes'))} a "
-         f"{num(ord_('Merge Sort', 'aleatorio', campo='comparacoes'))} comparações nos 3 cenários"],
-        ["H2 – Quick Sort degrada ordenado", "Confirmada",
-         f"{num(ord_('Quick Sort (pivo fixo)', 'ordenado', campo='comparacoes'))} "
-         f"comparações = n(n−1)/2"],
-        ["H3 – BFS ≠ Dijkstra", "Confirmada",
-         f"BFS: 2 arestas, custo {rede('BFS')['custo']}  |  "
-         f"Dijkstra: 4 arestas, custo {rede('Dijkstra')['custo']}"],
-        ["H4 – Mais dados, árvore estável", "Confirmada",
-         "10 nós e 93,3% com 15 registros → 13 nós e 100% a partir de 30"]],
-       Cm(1.6), Cm(4.8), Cm(30.6), Cm(8.0), 14, [9.0, 4.6, 17.0])
-
-s = slide_base("Conclusão", "BLOCO 5 – O que ficou demonstrado")
-bullets(s, [
-    "*A diferença mais expressiva não foi entre algoritmos diferentes, e sim entre duas "
-    "versões do mesmo Quick Sort.",
-    "Complexidade assintótica indica o comportamento esperado, mas não dispensa conhecer "
-    "a organização prévia dos dados.",
-    "Para o sistema proposto: Merge Sort nos relatórios, Dijkstra nas rotas de manutenção "
-    "e ID3 na triagem — por produzir regras auditáveis.",
-    "Limitações: base simulada sem ruído, ID3 sem poda e apenas para atributos categóricos.",
-    "Próximos passos: discretizar atributos numéricos, poda por erro reduzido e "
-    "critério de razão de ganho (C4.5).",
-], y=Cm(4.6), tam=18)
-
+# =========================================================== ENCERRAMENTO
 s = prs.slides.add_slide(BRANCA)
-retangulo(s, Cm(0), Cm(0), L, A, AZUL)
-caixa(s, Cm(3.0), Cm(6.4), L - Cm(6.0), Cm(2.5), "Demonstração do sistema", 40,
-      BRANCO, True, PP_ALIGN.CENTER)
-caixa(s, Cm(3.0), Cm(9.6), L - Cm(6.0), Cm(3.0),
-      "python main.py   —   menu com os cinco módulos\n"
-      "python testes.py   —   45 testes automatizados\n"
-      "python experimentos/resultados.py   —   refaz todos os experimentos",
-      19, RGBColor(0xD8, 0xE4, 0xF0), False, PP_ALIGN.CENTER)
-caixa(s, Cm(3.0), Cm(14.6), L - Cm(6.0), Cm(1.5), "Obrigado! Perguntas?", 22,
-      RGBColor(0x9E, 0xC5, 0xE8), True, PP_ALIGN.CENTER)
+forma(s, MSO_SHAPE.RECTANGLE, Cm(0), Cm(0), L, A, AZUL)
+texto(s, Cm(3.0), Cm(6.2), L - Cm(6.0), Cm(2.4), "Obrigado.", 48, BRANCO, True,
+      PP_ALIGN.CENTER)
+forma(s, MSO_SHAPE.RECTANGLE, L / 2 - Cm(1.2), Cm(9.4), Cm(2.4), Cm(0.1), LARANJA)
+texto(s, Cm(3.0), Cm(10.2), L - Cm(6.0), Cm(1.2), "Perguntas?", 22,
+      AZUL_CLARO_TXT, True, PP_ALIGN.CENTER)
+texto(s, Cm(3.0), Cm(13.4), L - Cm(6.0), Cm(2.4),
+      "python main.py   ·   menu com os cinco módulos\n"
+      "python testes.py   ·   45 testes automatizados",
+      14, RGBColor(0x7F, 0x9C, 0xB8), False, PP_ALIGN.CENTER)
 
 prs.save(SAIDA)
-print(f"Apresentacao gerada: {os.path.abspath(SAIDA)}  ({len(prs.slides.__iter__.__self__._sldIdLst)} slides)")
+print(f"Apresentacao gerada: {os.path.abspath(SAIDA)} "
+      f"({len(prs.slides._sldIdLst)} slides)")
