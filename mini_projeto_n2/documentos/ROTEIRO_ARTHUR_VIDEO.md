@@ -185,7 +185,50 @@ clear
 4. **Não** deixe o sistema já aberto. Comece do prompt limpo: ver o programa subir faz
    parte da demonstração.
 
-## A sequência — o que digitar e o que falar
+## Jeito recomendado: a demonstração automática
+
+Existe um script que **roda a demonstração sozinho**: ele digita os comandos letra por
+letra, chama os algoritmos de verdade e mostra os resultados. Você não digita nada durante
+a gravação — só fala por cima.
+
+```bash
+python documentos/demo.py --manual
+```
+
+Com `--manual`, a demo **só avança quando você aperta ENTER**. É o modo certo para gravar
+narrando: você fala, aperta, fala, aperta. Sem `--manual` ela corre sozinha em 59 segundos
+(ou `--lento`, 87 s).
+
+Ela cobre os cinco módulos em sequência, então serve para o grupo inteiro — cada um narra
+o seu bloco, ou você grava tudo de uma vez.
+
+| Bloco da demo | O que aparece | Quem narra |
+|---|---|---|
+| Módulo 1 | base carregada, consulta do setor CPD, resumo 15/20/25 | Arthur |
+| Módulo 2 | entropia 1,5546, tabela de ganho, a árvore, validação 18/18 | Luighy |
+| Módulo 3 | BFS, DFS e Dijkstra com caminho e custo lado a lado | Vitor |
+| Módulo 4 | Quick Sort rodando **ao vivo**: 4,7 s contra 0,013 s | Pablo |
+| Módulo 5 | tabela de complexidade Big O | Pablo |
+
+O módulo 4 é o melhor momento: o Quick Sort com pivô fixo trava a tela por quase cinco
+segundos de verdade enquanto ordena. Não corte esse silêncio na edição — ele é o argumento.
+
+### Narração sugerida para o seu bloco (Módulo 1)
+
+> "Isso aqui é o sistema rodando. Primeira coisa: ele carrega os 60 equipamentos do CSV.
+> Agora uma consulta — todos os equipamentos do setor CPD, cinco deles. Olhem a última
+> coluna: cada equipamento tem uma decisão registrada, e é esse campo que o módulo do
+> Luighy vai aprender a prever sozinho. E no resumo, embaixo: quinze para manter, vinte
+> para manutenção, vinte e cinco para substituir — exatamente a rosca do slide anterior.
+> Doze setores, que viram os vértices do grafo do Vitor."
+
+---
+
+## Alternativa: digitar na mão
+
+Se preferir mostrar o menu real em vez do script de demonstração:
+
+### A sequência — o que digitar e o que falar
 
 ### MOTION 1 — subir o sistema
 
