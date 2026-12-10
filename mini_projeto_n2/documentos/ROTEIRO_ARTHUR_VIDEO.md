@@ -110,6 +110,48 @@ Corte estes três trechos — eles saem sem quebrar o encadeamento:
 
 ---
 
+# ONDE CLICAR DURANTE A FALA
+
+O deck agora tem animação de entrada: os elementos aparecem em fade, um grupo por clique.
+Os seus três slides têm **4 cliques cada**. Título e subtítulo já nascem na tela — você
+nunca clica para eles.
+
+### Slide 1 — 4 cliques
+
+| Clique | Aparece | Dispare quando disser |
+|---|---|---|
+| 1 | o rótulo **COMO É HOJE** | *"...e daí nascem três problemas, que são exatamente esses três aqui na tela."* |
+| 2 | card **Controle em planilha** | *"O primeiro: ninguém enxerga o parque inteiro."* |
+| 3 | card **Decisão subjetiva** | *"O segundo é o mais grave."* |
+| 4 | card **A base cresce** | *"E o terceiro: a base cresce."* |
+
+### Slide 2 — 4 cliques
+
+| Clique | Aparece | Dispare quando disser |
+|---|---|---|
+| 1 | card **CLASSIFICAR** | *"A primeira pergunta é: que decisão tomar para este equipamento?"* |
+| 2 | card **BUSCAR** | *"A segunda: qual o melhor caminho entre dois setores..."* |
+| 3 | card **ORDENAR** | *"E a terceira: como listar esse inventário inteiro..."* |
+| 4 | faixa da **pergunta central** | *"...a pergunta central do trabalho, que está aqui embaixo"* |
+
+### Slide 3 — 4 cliques
+
+| Clique | Aparece | Dispare quando disser |
+|---|---|---|
+| 1 | os três números **60 / 11 / 12** | *"São 60 equipamentos, construídos integralmente pelo grupo..."* |
+| 2 | a **rosca** das decisões | *"...e está distribuído em 12 setores."* (a rosca entra como reforço visual) |
+| 3 | os **4 atributos** | *"Desses 11 atributos, quatro são os que o algoritmo realmente usa..."* |
+| 4 | faixa do **ciclo completo** | *"E, sobre essa base, o sistema faz o ciclo completo..."* |
+
+**Regra para gravação:** clique **meio segundo antes** da frase correspondente, não depois.
+O fade dura 0,5 s — se você clicar junto com a palavra, o elemento termina de aparecer
+quando você já passou dela.
+
+Se você aplicar os cortes da versão curta, o clique daquele trecho some junto: dispare o
+próximo normalmente, nada quebra.
+
+---
+
 # DEMONSTRAÇÃO NO TERMINAL — bloco do Arthur
 
 **Tem interface gráfica?** Não. O sistema do N2 é **linha de comando**: um menu de texto
