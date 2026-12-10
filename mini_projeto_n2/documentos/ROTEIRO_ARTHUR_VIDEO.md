@@ -107,3 +107,127 @@ Corte estes três trechos — eles saem sem quebrar o encadeamento:
 - Grave uma vez só para ouvir você mesmo antes de valer. Quase sempre o primeiro take tem
   duas ou três frases que você vai querer reescrever com as suas palavras — e é para isso
   que serve.
+
+---
+
+# DEMONSTRAÇÃO NO TERMINAL — bloco do Arthur
+
+**Tem interface gráfica?** Não. O sistema do N2 é **linha de comando**: um menu de texto
+no terminal, com cinco módulos. (O projeto N1, na pasta `sistema_estoque`, tem um
+`interface.html` — mas esse não faz parte da entrega do N2.)
+
+Isso não é um problema para a apresentação: o terminal mostra os números brutos, e é
+justamente isso que o professor quer ver. Você não precisa pedir desculpa por não ter tela
+bonita — a tela bonita é o slide.
+
+## Onde encaixar
+
+Depois do **slide 3** (a base), antes de passar para o Luighy. Você compartilha a tela do
+terminal, roda a demonstração em ~50 segundos e volta para o slide.
+
+## Preparação (antes de gravar)
+
+1. Abra o terminal na pasta certa:
+
+```bash
+cd mini_projeto_n2
+```
+
+2. Aumente a fonte do terminal para uns 18–20pt. No vídeo, fonte pequena é ilegível.
+3. Limpe a tela:
+
+```bash
+clear
+```
+
+4. **Não** deixe o sistema já aberto. Comece do prompt limpo: ver o programa subir faz
+   parte da demonstração.
+
+## A sequência — o que digitar e o que falar
+
+### MOTION 1 — subir o sistema
+
+**Digite:**
+
+```bash
+python main.py
+```
+
+**Aparece:** o cabeçalho `SISTEMA INTELIGENTE DE GESTAO E ANALISE DE EQUIPAMENTOS DE TI`,
+a linha `Base carregada: 60 equipamentos | Arvore ID3: nao treinada` e o menu de 5 módulos.
+
+**Fale:**
+
+> "Esse é o sistema. Ele é de linha de comando — a entrega do projeto é a implementação dos
+> algoritmos, não uma interface. Repare na segunda linha: ele já subiu com os 60
+> equipamentos carregados do CSV. E os cinco módulos do menu são exatamente os cinco que o
+> enunciado pedia — e são os que a gente vai percorrer nesta apresentação."
+
+### MOTION 2 — entrar no módulo 1 e consultar
+
+**Digite:** `1` ⏎ · depois `3` ⏎ · depois `Setor` ⏎ · depois `CPD` ⏎
+
+**Aparece:** `5 registro(s):` e a tabela com EQ001, EQ013, EQ025, EQ037 e EQ049.
+
+**Fale:**
+
+> "Módulo 1, opção de consulta. Vou pedir todos os equipamentos do setor CPD. Ele achou
+> cinco. E repare na última coluna: cada equipamento já tem uma decisão — manutenção,
+> substituir, manter. Esse campo é o que o módulo de classificação vai aprender a prever
+> sozinho, daqui a pouco."
+
+### MOTION 3 — o resumo da base
+
+**Digite:** ⏎ (para voltar ao menu) · `1` ⏎ · `1` ⏎ · e **role a tela até o fim**
+
+**Aparece**, embaixo das 60 linhas:
+
+```
+  Total: 60 registros
+  Por decisao: Manter=15, Manutencao=20, Substituir=25
+  Por setor  : Administrativo=5, Almoxarifado=5, Biblioteca=5, CPD=5, ...
+```
+
+**Fale:**
+
+> "E aqui a base inteira. Não precisa ler as sessenta linhas — o que importa é o resumo no
+> rodapé. Quinze para manter, vinte para manutenção, vinte e cinco para substituir: é
+> exatamente a rosca que eu mostrei no slide anterior. E doze setores com cinco
+> equipamentos cada, que são os doze vértices do grafo do Vitor."
+
+### MOTION 4 — sair e voltar ao slide
+
+**Digite:** ⏎ · `0` ⏎ · `0` ⏎
+
+**Fale (já voltando para o slide 3 ou direto para a passagem):**
+
+> "Então a base existe, está carregada e o sistema opera em cima dela. A partir daqui cada
+> um dos meus colegas entra num módulo diferente desse mesmo menu."
+
+E emenda na **passagem para o Luighy** que já está no roteiro acima.
+
+## Dicas de gravação do terminal
+
+- Digite **devagar e sem errar**. Comando errado em vídeo obriga a cortar.
+- Se quiser garantia total, treine a sequência duas vezes antes de gravar: são só 8 teclas.
+- Na MOTION 3, a tabela de 60 linhas rola rápido demais. **Role de volta** devagar até o
+  rodapé, ou dê um `clear` e vá direto ao ponto se a rolagem ficar feia.
+- Grave o terminal em tela cheia. Alternar entre slide e terminal fica melhor se os dois
+  estiverem em tela cheia, com um corte seco na edição.
+- Não tente mostrar os outros módulos: eles são dos seus colegas. Se você mostrar o ID3,
+  rouba o bloco do Luighy.
+
+## Divisão das demonstrações entre vocês
+
+| Quem | Módulo no menu | O que mostrar |
+|---|---|---|
+| **Arthur** | 1 — Base de dados | consulta por setor e resumo dos 60 registros |
+| Luighy | 2 — Classificação | opção 1 (entropia e ganho) e opção 3 (a árvore) |
+| Vitor | 3 — Busca em grafos | opção 5 (comparar BFS, DFS e Dijkstra de uma vez) |
+| Pablo | 4 — Ordenação | opção 4 (experimento de 100 a 10.000 registros) |
+
+## Aviso de tempo
+
+A fala dos slides tem 3 min 55 s e a demonstração acrescenta ~50 s: dá **4 min 45 s**. Se o
+grupo tem 15 minutos no total, isso estoura o seu quarto. Aplique os três cortes da seção
+"Se precisar encurtar" — com eles você fica em **4 min 05 s**, que é aceitável para quem abre.
